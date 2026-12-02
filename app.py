@@ -4,14 +4,12 @@ import json
 import os
 
 import gradio as gr
+import spaces
 from fastapi import FastAPI, HTTPException, Request
 
 app = FastAPI()
 
 events = []
-
-io = gr.Interface(lambda x: "Hello, " + x + "!", "textbox", "textbox")
-app = gr.mount_gradio_app(app, io, path="/gradio")
 
 
 @app.get("/")
@@ -49,3 +47,25 @@ async def github_webhook(request: Request):
     print("Event received on hook")
 
     return {"received": True}
+
+
+# ZeroGPU placeholder
+@spaces.GPU
+def zerogpu_placeholder():
+    return "ZeroGPU is working. No GPU computation was performed."
+
+
+# Gradio interface
+with gr.Blocks() as demo:
+    gr.Markdown("# FastAPI + Gradio Webhook Demo")
+
+    gr.Markdown("ZeroGPU runtime test")
+
+    button = gr.Button("Test ZeroGPU")
+    output = gr.Textbox()
+
+    button.click(fn=zerogpu_placeholder, inputs=[], outputs=output)
+
+
+# Mount Gradio onto FastAPI
+app = gr.mount_gradio_app(app, demo, path="/gradio")
