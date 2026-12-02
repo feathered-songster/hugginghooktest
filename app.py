@@ -80,13 +80,3 @@ app = gr.mount_gradio_app(app, demo, path="/gradio")
 
 print("=== APP SCRIPT REACHED END ===", flush=True)
 
-
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=7860,
-        reload=False
-    )
