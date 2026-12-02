@@ -74,6 +74,10 @@ demo.app.add_api_route(
 
 print("Webhook route registered", flush=True)
 
+rint(
+    [route.path for route in demo.app.routes],
+    flush=True
+)
 
 # Launch Gradio as the primary application
 demo.launch(
