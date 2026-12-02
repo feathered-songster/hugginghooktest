@@ -74,7 +74,7 @@ demo.app.add_api_route(
 
 print("Webhook route registered", flush=True)
 
-rint(
+print(
     [route.path for route in demo.app.routes],
     flush=True
 )
