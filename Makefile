@@ -1,0 +1,17 @@
+.PHONY: install run lint format check
+
+install:
+	pip install -r requirements.txt
+
+run:
+	uvicorn app:app --host 0.0.0.0 --port 7860 --reload
+
+lint:
+	ruff check .
+
+format:
+	ruff format .
+
+check:
+	ruff check --fix .
+	ruff format .

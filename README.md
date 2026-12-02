@@ -1,0 +1,1 @@
+This is quite a silly project, do not use it :D
