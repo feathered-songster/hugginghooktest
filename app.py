@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 
 import gradio as gr
 import spaces
@@ -10,6 +11,12 @@ from fastapi import FastAPI, HTTPException, Request
 app = FastAPI()
 
 events = []
+
+
+print("=== APP ENTRY POINT REACHED ===", flush=True)
+print("Python:", sys.version, flush=True)
+print("Arguments:", sys.argv, flush=True)
+print("Working directory:", os.getcwd(), flush=True)
 
 
 @app.get("/")
@@ -69,3 +76,17 @@ with gr.Blocks() as demo:
 
 # Mount Gradio onto FastAPI
 app = gr.mount_gradio_app(app, demo, path="/gradio")
+
+
+print("=== APP SCRIPT REACHED END ===", flush=True)
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=7860,
+        reload=False
+    )
