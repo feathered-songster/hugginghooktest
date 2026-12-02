@@ -1,5 +1,5 @@
 fastapi==0.165.0
 uvicorn==0.55.0
 gradio==6.33.0
+spaces==0.52.1
 ruff==0.17.6
-spaces==0.53.0
