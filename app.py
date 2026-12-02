@@ -77,9 +77,28 @@ with gr.Blocks() as demo:
 # Mount Gradio onto FastAPI
 app = gr.mount_gradio_app(app, demo, path="/gradio")
 
-# Register GPU functions with the ZeroGPU runtime
-import spaces.zero as spaces_zero
+def zerogpu_startup():
+    """Register GPU functions with the ZeroGPU runtime."""
+    try:
+        from spaces.zero import startup
+    except ImportError:
+        return
 
-spaces_zero.startup()
+    startup()
+    print("ZeroGPU startup registration complete", flush=True)
 
-print("=== APP SCRIPT REACHED END ===", flush=True)
+
+if __name__ == "__main__":
+    import uvicorn
+
+    zerogpu_startup()
+
+    port = int(os.environ.get("APP_PORT") or 7860)
+
+    print(f"Starting Uvicorn on port {port}", flush=True)
+
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=port,
+    )
