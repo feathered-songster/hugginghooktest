@@ -75,7 +75,10 @@ demo.app.add_api_route(
 print("Webhook route registered", flush=True)
 
 print(
-    [route.path for route in demo.app.routes],
+    [
+        getattr(route, "path", type(route).__name__)
+        for route in demo.app.routes
+    ],
     flush=True
 )
 
