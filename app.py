@@ -77,6 +77,9 @@ with gr.Blocks() as demo:
 # Mount Gradio onto FastAPI
 app = gr.mount_gradio_app(app, demo, path="/gradio")
 
+# Register GPU functions with the ZeroGPU runtime
+import spaces.zero as spaces_zero
+
+spaces_zero.startup()
 
 print("=== APP SCRIPT REACHED END ===", flush=True)
-
