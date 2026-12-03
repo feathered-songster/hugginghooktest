@@ -65,26 +65,37 @@ with gr.Blocks() as demo:
     button.click(fn=zerogpu_placeholder, inputs=[], outputs=output)
 
 
-# Attach the GitHub webhook to Gradio's FastAPI application
-demo.app.add_api_route(
+import threading
+
+# Launch Gradio and retrieve the actual running FastAPI application
+app, local_url, share_url = demo.launch(
+    server_name="0.0.0.0",
+    server_port=7860,
+    ssr_mode=False,
+    prevent_thread_lock=True,
+    app_kwargs={
+        "docs_url": "/docs",
+        "redoc_url": "/redoc",
+    },
+)
+
+# Register the webhook on the actual application
+app.add_api_route(
     "/github-webhook",
     github_webhook,
     methods=["POST"],
 )
 
-print("Webhook route registered", flush=True)
+print("Actual app:", app)
+print("Local URL:", local_url)
+print("Webhook registered after launch")
 
-print(
-    [
-        getattr(route, "path", type(route).__name__)
-        for route in demo.app.routes
-    ],
-    flush=True
-)
+print("Routes:")
+for route in app.routes:
+    print(
+        getattr(route, "path", None),
+        getattr(route, "methods", None),
+    )
 
-# Launch Gradio as the primary application
-demo.launch(
-    server_name="0.0.0.0",
-    server_port=7860,
-    ssr_mode=False,
-)
+# Keep the process alive
+threading.Event().wait()
