@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 import sys
+import threading
 
 import gradio as gr
 import spaces
@@ -11,6 +12,12 @@ from fastapi import BackgroundTasks, HTTPException, Request
 
 events = []
 
+# Diagnostic counters (per application process)
+# webhook_received_count = 0
+processing_started_count = 0
+
+# Protects counter updates
+counter_lock = threading.Lock()
 
 print("=== APP ENTRY POINT REACHED ===", flush=True)
 print("Python:", sys.version, flush=True)
@@ -20,10 +27,23 @@ print("Working directory:", os.getcwd(), flush=True)
 
 async def super_long_function(payload):
     print("Starting expensive processing...")
+    global processing_started_count
+
+    # Identify the event
+    event_name = (
+        payload.get("action")
+        or payload.get("ref")
+        or payload.get("release", {}).get("tag_name")
+        or "unknown event"
+    )
+
+    with counter_lock:
+        processing_started_count += 1
+        current_count = processing_started_count
 
     await asyncio.sleep(30)
 
-    print("Finished processing!")
+    print(f"Finished processing #{current_count}: {event_name}!")
 
 
 # GitHub webhook handler
@@ -77,8 +97,6 @@ with gr.Blocks() as demo:
     button.click(fn=zerogpu_placeholder, inputs=[], outputs=output)
 
 
-import threading
-
 # Launch Gradio and retrieve the actual running FastAPI application
 app, local_url, share_url = demo.launch(
     server_name="0.0.0.0",
@@ -96,6 +114,7 @@ app.add_api_route(
     "/github-webhook",
     github_webhook,
     methods=["POST"],
+    status_code=202,
 )
 
 print("Actual app:", app)
