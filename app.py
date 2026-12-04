@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import hmac
 import json
@@ -6,7 +7,7 @@ import sys
 
 import gradio as gr
 import spaces
-from fastapi import HTTPException, Request
+from fastapi import BackgroundTasks, HTTPException, Request
 
 events = []
 
@@ -17,8 +18,16 @@ print("Arguments:", sys.argv, flush=True)
 print("Working directory:", os.getcwd(), flush=True)
 
 
+async def super_long_function(payload):
+    print("Starting expensive processing...")
+
+    await asyncio.sleep(30)
+
+    print("Finished processing!")
+
+
 # GitHub webhook handler
-async def github_webhook(request: Request):
+async def github_webhook(request: Request, background_tasks: BackgroundTasks):
     body = await request.body()
 
     signature = request.headers.get("X-Hub-Signature-256")
@@ -42,6 +51,9 @@ async def github_webhook(request: Request):
             "repository": payload.get("repository", {}).get("full_name"),
         }
     )
+
+    # Schedule the long-running function
+    background_tasks.add_task(super_long_function, payload)
 
     print("Event received on hook", flush=True)
 
